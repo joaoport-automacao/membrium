@@ -16,4 +16,10 @@ echo "  Frontend: Nginx (port 80)"
 echo "  Backend:  Gunicorn (port 3000 internal)"
 echo "============================================"
 
+# Render (e outros PaaS) injetam a porta em $PORT; o Nginx vem fixo na 80.
+if [ -n "$PORT" ] && [ "$PORT" != "80" ]; then
+  sed -i "s/listen 80;/listen ${PORT};/" /etc/nginx/sites-available/default
+  echo "  Nginx ajustado para a porta ${PORT} (variavel PORT)"
+fi
+
 exec "$@"
