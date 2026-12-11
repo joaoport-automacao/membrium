@@ -1,0 +1,35 @@
+# Membrium — teste no Render (plano gratuito)
+# Web (Docker) + PostgreSQL free + Key Value (Redis) free.
+# Limitacoes do free: o web dorme apos ~15 min sem acesso e o
+# Postgres free expira em ~30 dias. Bom para teste, nao producao.
+databases:
+  - name: membrium-db
+    plan: free
+    databaseName: membrium
+    user: membrium
+
+services:
+  - type: web
+    name: membrium
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: membrium-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: membrium-redis
+          type: keyvalue
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+
+  - type: keyvalue
+    name: membrium-redis
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
